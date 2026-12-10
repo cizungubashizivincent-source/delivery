@@ -1,0 +1,7 @@
+*.o
+*.elf
+*.PBP
+*.prx
+*.zip
+.vscode/
+build/

@@ -1,0 +1,29 @@
+name: Build Street Delivery (PSP)
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: pspdev/pspdev:latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build EBOOT.PBP
+        run: |
+          psp-config --version || true
+          make
+
+      - name: Upload EBOOT.PBP
+        uses: actions/upload-artifact@v4
+        with:
+          name: Street-Delivery-PSP
+          path: |
+            EBOOT.PBP
+            street_delivery.elf
+          if-no-files-found: error
+          retention-days: 90
