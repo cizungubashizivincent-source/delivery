@@ -630,12 +630,54 @@ static void ui_dialogue(void) {
 }
 
 static void ui_title(void) {
+    static unsigned int dbg8888[16 * 16] __attribute__((aligned(16)));
+    static unsigned short dbg4444[16 * 16] __attribute__((aligned(16)));
+    static VertexTC dq[4] __attribute__((aligned(16)));
     int i;
     draw_rect2d(0, 0, SCR_W, SCR_H, RGBA(4, 7, 10, 170));
-    /* DEBUG TEXTURES */
-    draw_rect2d(10, 10, 64, 64, RGB(255, 0, 0));
-    draw_tex2d(90, 10, 128, 128, TEX_JOSARD);
-    draw_tex2d(230, 10, 128, 64, TEX_FONT);
+    for (i = 0; i < 256; i++) dbg8888[i] = 0xFFFF00FF; /* magenta ABGR */
+    for (i = 0; i < 256; i++) dbg4444[i] = 0xF0F0;     /* vert 4444 */
+
+    /* TEST 1 : texture 8888 generee en RAM */
+    sceGuEnable(GU_TEXTURE_2D);
+    sceGuTexMode(GU_PSM_8888, 0, 0, 0);
+    sceGuTexImage(0, 16, 16, 16, dbg8888);
+    sceGuTexFunc(GU_TFX_REPLACE, GU_TCC_RGBA);
+    sceGuTexFilter(GU_NEAREST, GU_NEAREST);
+    sceGuTexWrap(GU_CLAMP, GU_CLAMP);
+    dq[0].u = 0; dq[0].v = 0; dq[0].color = WHITE; dq[0].x = 10;  dq[0].y = 90;  dq[0].z = 0;
+    dq[1].u = 1; dq[1].v = 0; dq[1].color = WHITE; dq[1].x = 74;  dq[1].y = 90;  dq[1].z = 0;
+    dq[2].u = 1; dq[2].v = 1; dq[2].color = WHITE; dq[2].x = 74;  dq[2].y = 154; dq[2].z = 0;
+    dq[3].u = 0; dq[3].v = 1; dq[3].color = WHITE; dq[3].x = 10;  dq[3].y = 154; dq[3].z = 0;
+    sceGumDrawArray(GU_TRIANGLE_FAN, GU_TEXTURE_32BITF | GU_COLOR_8888 | GU_VERTEX_32BITF | GU_TRANSFORM_2D, 4, NULL, dq);
+    sceGuDisable(GU_TEXTURE_2D);
+
+    /* TEST 2 : texture 4444 generee en RAM */
+    sceGuEnable(GU_TEXTURE_2D);
+    sceGuTexMode(GU_PSM_4444, 0, 0, 0);
+    sceGuTexImage(0, 16, 16, 16, dbg4444);
+    sceGuTexFunc(GU_TFX_REPLACE, GU_TCC_RGBA);
+    sceGuTexFilter(GU_NEAREST, GU_NEAREST);
+    sceGuTexWrap(GU_CLAMP, GU_CLAMP);
+    dq[0].u = 0; dq[0].v = 0; dq[0].color = WHITE; dq[0].x = 90;  dq[0].y = 90;  dq[0].z = 0;
+    dq[1].u = 1; dq[1].v = 0; dq[1].color = WHITE; dq[1].x = 154; dq[1].y = 90;  dq[1].z = 0;
+    dq[2].u = 1; dq[2].v = 1; dq[2].color = WHITE; dq[2].x = 154; dq[2].y = 154; dq[2].z = 0;
+    dq[3].u = 0; dq[3].v = 1; dq[3].color = WHITE; dq[3].x = 90;  dq[3].y = 154; dq[3].z = 0;
+    sceGumDrawArray(GU_TRIANGLE_FAN, GU_TEXTURE_32BITF | GU_COLOR_8888 | GU_VERTEX_32BITF | GU_TRANSFORM_2D, 4, NULL, dq);
+    sceGuDisable(GU_TEXTURE_2D);
+
+    /* TEST 3 : atlas de police, sans blending */
+    sceGuDisable(GU_BLEND);
+    bind_texture(TEX_FONT);
+    sceGuTexFunc(GU_TFX_REPLACE, GU_TCC_RGBA);
+    dq[0].u = 0; dq[0].v = 0; dq[0].color = WHITE; dq[0].x = 170; dq[0].y = 90;  dq[0].z = 0;
+    dq[1].u = 1; dq[1].v = 0; dq[1].color = WHITE; dq[1].x = 370; dq[1].y = 90;  dq[1].z = 0;
+    dq[2].u = 1; dq[2].v = 1; dq[2].color = WHITE; dq[2].x = 370; dq[2].y = 190; dq[2].z = 0;
+    dq[3].u = 0; dq[3].v = 1; dq[3].color = WHITE; dq[3].x = 170; dq[3].y = 190; dq[3].z = 0;
+    sceGumDrawArray(GU_TRIANGLE_FAN, GU_TEXTURE_32BITF | GU_COLOR_8888 | GU_VERTEX_32BITF | GU_TRANSFORM_2D, 4, NULL, dq);
+    sceGuDisable(GU_TEXTURE_2D);
+    sceGuEnable(GU_BLEND);
+
     draw_text_center(46, 3.4f, WHITE, "STREET", 1);
     draw_text_center(88, 3.4f, YELLOW, "DELIVERY", 1);
     draw_text_center(136, 1.0f, RGBA(220, 230, 240, 255), "LIVRAISON RISQUEE - JOSARD", 1);
