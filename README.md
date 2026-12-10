@@ -8,11 +8,15 @@ garée, ou voler une voiture de passage en éjectant son chauffeur.
 
 ## Télécharger / jouer
 
-1. Onglet **Actions** du dépôt → dernier workflow **Build Street Delivery (PSP)**.
-2. Télécharger l'artefact **Street-Delivery-PSP** (contient `EBOOT.PBP`).
-3. Dans PPSSPP : placer `EBOOT.PBP` dans un dossier (par ex. `Street Delivery/`)
-   et l'ouvrir, ou utiliser `Fichier > Charger…`.
-4. Sur une vraie PSP : copier le dossier dans `PSP/GAME/Street Delivery/`.
+- Dépôt : <https://github.com/cizungubashizivincent-source/delivery>
+  (le dépôt demandé `visionxofficiel/delivery` n'existait pas et n'était pas
+  accessible avec le compte GitHub connecté).
+- Onglet **Actions** du dépôt → dernier workflow **Build Street Delivery (PSP)**.
+- Télécharger l'artefact **Street-Delivery-PSP** (contient `EBOOT.PBP`).
+- Un exemplaire est aussi livré sur le Bureau : `Street Delivery/EBOOT.PBP`.
+- Dans PPSSPP : `Fichier > Charger…` puis sélectionner `EBOOT.PBP`
+  (ou placer le fichier dans un dossier et l'ouvrir depuis le menu).
+- Sur une vraie PSP : copier le dossier dans `PSP/GAME/Street Delivery/`.
 
 ## Commandes
 

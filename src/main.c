@@ -665,7 +665,8 @@ static void ui_end(void) {
     draw_text_center(158, 1.0f, WHITE, buf, 1);
     sprintf(buf, "DISTANCE FINALE : %d m", (int)sqrtf(
         (pl.x - (-108.0f)) * (pl.x - (-108.0f)) + (pl.z - (-106.0f)) * (pl.z - (-106.0f))));
-    draw_text_center(178, 1.0f, RGBA(160, 175, 190, 255), "Mission 01 - Le sac de Paul", 1);
+    draw_text_center(178, 1.0f, RGBA(160, 175, 190, 255), buf, 1);
+    draw_text_center(196, 1.0f, RGBA(160, 175, 190, 255), "Mission 01 - Le sac de Paul", 1);
 
     if (((int)(global_time * 2.0f)) % 2 == 0)
         draw_text_center(214, 1.3f, YELLOW, "CROIX - REJOUER", 1);
@@ -876,12 +877,12 @@ static void update_camera(float dt) {
     float tx, ty, tz, lx, ly, lz, k;
     if (state == ST_TITLE) {
         float a = global_time * 0.08f;
-        tx = 40.0f + cosf(a) * 34.0f; tz = 40.0f + sinf(a) * 34.0f; ty = 13.0f;
-        lx = 40.0f; ly = 2.0f; lz = 40.0f;
+        tx = 40.0f + cosf(a) * 58.0f; tz = 40.0f + sinf(a) * 58.0f; ty = 26.0f;
+        lx = 40.0f; ly = 4.0f; lz = 40.0f;
     } else if (state == ST_INTRO) {
         float mx = 12.0f, mz = 32.0f;
         float a = global_time * 0.20f + 0.6f;
-        tx = mx + cosf(a) * 5.6f; tz = mz + sinf(a) * 5.6f; ty = 2.8f;
+        tx = mx + cosf(a) * 4.2f; tz = mz + sinf(a) * 4.2f; ty = 2.6f;
         lx = mx; ly = 1.2f; lz = mz;
     } else if (state == ST_TALK) {
         float mx = (pl.x + (-108.0f)) * 0.5f;
