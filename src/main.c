@@ -58,7 +58,9 @@ static unsigned int shade(unsigned int c, float f) {
     int g = (int)((c >> 8) & 255);
     int b = (int)((c >> 16) & 255);
     r = (int)(r * f); g = (int)(g * f); b = (int)(b * f);
-    if (r > 255) r = 255; if (g > 255) g = 255; if (b > 255) b = 255;
+    if (r > 255) r = 255;
+    if (g > 255) g = 255;
+    if (b > 255) b = 255;
     return RGBA(r, g, b, a);
 }
 
@@ -915,10 +917,10 @@ static void update_camera(float dt) {
 
 static void update_player(float dt) {
     float ax = 0.0f, ay = 0.0f;
-    if (pad.Buttons & SCE_CTRL_LEFT) ax = -1.0f;
-    if (pad.Buttons & SCE_CTRL_RIGHT) ax = 1.0f;
-    if (pad.Buttons & SCE_CTRL_UP) ay = -1.0f;
-    if (pad.Buttons & SCE_CTRL_DOWN) ay = 1.0f;
+    if (pad.Buttons & PSP_CTRL_LEFT) ax = -1.0f;
+    if (pad.Buttons & PSP_CTRL_RIGHT) ax = 1.0f;
+    if (pad.Buttons & PSP_CTRL_UP) ay = -1.0f;
+    if (pad.Buttons & PSP_CTRL_DOWN) ay = 1.0f;
     if (fabsf((float)pad.Lx - 128.0f) > 25.0f) ax = ((float)pad.Lx - 128.0f) / 127.0f;
     if (fabsf((float)pad.Ly - 128.0f) > 25.0f) ay = ((float)pad.Ly - 128.0f) / 127.0f;
     ax = clampf(ax, -1.0f, 1.0f);
@@ -939,7 +941,7 @@ static void update_player(float dt) {
             else if (c->speed < -f) c->speed += f;
             else c->speed = 0.0f;
         }
-        if (pad.Buttons & SCE_CTRL_LTRIGGER) {
+        if (pad.Buttons & PSP_CTRL_LTRIGGER) {
             if (c->speed > 0.0f) c->speed = fmaxf(0.0f, c->speed - 16.0f * dt);
             else if (c->speed < 0.0f) c->speed = fminf(0.0f, c->speed + 16.0f * dt);
         }
@@ -962,7 +964,7 @@ static void update_player(float dt) {
     {
         float forward = -ay;
         float target = 0.0f;
-        int run = (pad.Buttons & SCE_CTRL_RTRIGGER) != 0;
+        int run = (pad.Buttons & PSP_CTRL_RTRIGGER) != 0;
         if (forward > 0.15f) target = run ? 6.4f : 3.3f;
         else if (forward < -0.15f) target = -1.8f;
         pl.speed += (target - pl.speed) * (1.0f - expf(-9.0f * dt));
@@ -975,7 +977,7 @@ static void update_player(float dt) {
 
     {
         float gy = ground_y(pl.x, pl.z);
-        if ((pad.Buttons & SCE_CTRL_SQUARE) && pl.grounded) {
+        if ((pad.Buttons & PSP_CTRL_SQUARE) && pl.grounded) {
             pl.vy = 4.8f;
             pl.grounded = 0;
         }
@@ -998,7 +1000,7 @@ static void update_interactions(unsigned int pressed) {
         CarState *c = &cars[pl.inCar];
         float d = sqrtf((pl.x + 108.0f) * (pl.x + 108.0f) + (pl.z + 106.0f) * (pl.z + 106.0f));
         prompt_text = (d < 11.0f) ? "CROIX - Descendre et livrer le sac" : "CROIX - Descendre";
-        if (pressed & SCE_CTRL_CROSS) exit_car();
+        if (pressed & PSP_CTRL_CROSS) exit_car();
         return;
     }
     for (i = 0; i < MAX_CARS; i++) {
@@ -1011,7 +1013,7 @@ static void update_interactions(unsigned int pressed) {
     }
     if (best >= 0) {
         prompt_text = cars[best].driver ? "CROIX - Sortir le chauffeur" : "CROIX - Conduire";
-        if (pressed & SCE_CTRL_CROSS) enter_car(best);
+        if (pressed & PSP_CTRL_CROSS) enter_car(best);
     } else {
         prompt_text = NULL;
     }
@@ -1102,7 +1104,7 @@ static void render(void) {
         float bx = cars[i].x, bz = cars[i].z;
         (void)bx; (void)bz;
         draw_car(cars[i].x, cars[i].z, cars[i].heading, cars[i].color,
-                 cars[i].speed < -0.2f || (pad.Buttons & SCE_CTRL_LTRIGGER) != 0);
+                 cars[i].speed < -0.2f || (pad.Buttons & PSP_CTRL_LTRIGGER) != 0);
     }
 
     if (pl.inCar < 0) {
@@ -1141,8 +1143,8 @@ static void render(void) {
 
 /* ---------------- Entrees / boucle ---------------- */
 static void update(float dt, unsigned int pressed) {
-    if (pressed & SCE_CTRL_START) { sceKernelExitGame(); return; }
-    if (pressed & SCE_CTRL_SELECT) {
+    if (pressed & PSP_CTRL_START) { sceKernelExitGame(); return; }
+    if (pressed & PSP_CTRL_SELECT) {
         init_game();
         state = ST_TITLE;
         return;
@@ -1151,7 +1153,7 @@ static void update(float dt, unsigned int pressed) {
     if (toast_timer < 0.0f) toast_timer = 0.0f;
 
     if (state == ST_TITLE) {
-        if (pressed & SCE_CTRL_CROSS) {
+        if (pressed & PSP_CTRL_CROSS) {
             init_game();
             state = ST_INTRO;
             line_index = 0;
@@ -1159,7 +1161,7 @@ static void update(float dt, unsigned int pressed) {
     } else if (state == ST_INTRO) {
         update_traffic(dt);
         update_ragdolls(dt);
-        if (pressed & SCE_CTRL_CROSS) advance_dialogue();
+        if (pressed & PSP_CTRL_CROSS) advance_dialogue();
     } else if (state == ST_PLAY) {
         mission_time += dt;
         update_player(dt);
@@ -1170,11 +1172,11 @@ static void update(float dt, unsigned int pressed) {
         update_objective();
     } else if (state == ST_TALK) {
         update_ragdolls(dt);
-        if (pressed & SCE_CTRL_CROSS) advance_dialogue();
+        if (pressed & PSP_CTRL_CROSS) advance_dialogue();
     } else {
         update_traffic(dt);
         update_ragdolls(dt);
-        if (pressed & SCE_CTRL_CROSS) {
+        if (pressed & PSP_CTRL_CROSS) {
             init_game();
             state = ST_TITLE;
         }
