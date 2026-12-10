@@ -632,6 +632,10 @@ static void ui_dialogue(void) {
 static void ui_title(void) {
     int i;
     draw_rect2d(0, 0, SCR_W, SCR_H, RGBA(4, 7, 10, 170));
+    /* DEBUG TEXTURES */
+    draw_rect2d(10, 10, 64, 64, RGB(255, 0, 0));
+    draw_tex2d(90, 10, 128, 128, TEX_JOSARD);
+    draw_tex2d(230, 10, 128, 64, TEX_FONT);
     draw_text_center(46, 3.4f, WHITE, "STREET", 1);
     draw_text_center(88, 3.4f, YELLOW, "DELIVERY", 1);
     draw_text_center(136, 1.0f, RGBA(220, 230, 240, 255), "LIVRAISON RISQUEE - JOSARD", 1);
